@@ -1,4 +1,4 @@
-Quest Item Tooltip 1.0.3 by Expand
+Quest Item Tooltip 1.0.4 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
@@ -28,7 +28,7 @@ INSTALLATION (MO2)
 Install this archive with MO2 ("Install a new mod from an archive") and enable it. No conflicts known.
 Safe to install or remove mid-playthrough: the mod saves nothing, it only reads the game's task data.
 
-MCM -> "Quest Item Tooltip" (all settings apply at once)
+MCM -> "Quest Item Tooltip" (quest text updates the next time the tooltip opens)
   Enable                 - default on
   Task giver name        - default on
   Task giver map         - default on
@@ -52,6 +52,7 @@ Nothing runs every frame. The list of wanted items is read from your active task
 is built (at most once per second), and your inventory is counted only for items a task wants.
 
 VERSION HISTORY
+1.0.4 - Only the assigned delivery package shows its recipient. Boxed and loose artefacts show the same task count. Weapon and artefact fetch colours follow task readiness, and quest text refreshes when you reopen the tooltip.
 1.0.3 - Crafting Info captions stay above their icons when DOGMA weapon tooltips moves the icon blocks (caption was drawn over the icons).
 1.0.2 - Fixed a crash when opening item tooltips with Crafting Info in Tooltips installed ("No such operator [__eq] defined in class [UICellContainer]").
 1.0.1 - Crafting Info captions no longer slide below their icons when DOGMA weapon tooltips is installed.

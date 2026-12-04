@@ -4,6 +4,19 @@ Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_qit.script` (fl
 `F:\Anomaly\appdata\logs\claude_autotest_qit.log`). Tests the installed zip unchanged (no test hooks in the mod).
 Written 2026-11-26 for 1.0.2.
 
+## 1.0.4 regression plan
+
+- `delivery`: after the task spawns its package, compare its object tooltip with a second object of the same
+  section and a section preview. Only the object's saved `item_1_id` should show the recipient. Skip if the task
+  never supplies an online package.
+- `fetch` and `warfare`: test the same artefact task against loose and boxed previews with only a boxed artefact
+  in the inventory. Both should report one. Check that the ready colour follows the task stage for weapons and
+  artefacts. For Nimble and Trapper, compare 89% and 95% on `main`, and use a known parts fixture on `dev2`.
+- `options`: keep the same object ID across MCM Apply and ask for its description again. The base description
+  may be cached, but the quest block must disappear with Enable off and return with Enable on.
+- In the inventory, move off the item and back after applying MCM changes. Repeat in trade and loot. Check that
+  Crafting Info captions and layout still work with DOGMA in `Claude Test` and with stock Crafting Info in `G.A.M.M.A`.
+
 ## Results
 - 2026-11-26, 1.0.2 installed zip, profile `Claude Test`, save `claude_test`, run ids `20261126-205154` (basics,
   17/17) and `20261126-205257` (other 12): PASS fetch, warfare, multifetch, retrieve, not_active, giver, options,

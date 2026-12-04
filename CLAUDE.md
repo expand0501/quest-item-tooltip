@@ -42,10 +42,10 @@ is (map name only, no exact position). Shipped readmes: `src/README_EN.txt`, `sr
 In `mod.json`, both readme titles + history, main script header, both text files (comment line + MCM credits).
 
 ## How it works (keep)
-- Hook: wraps `ui_item.build_desc_footer(obj, sec, str)` in `on_game_start`, like "279- Crafting Info in Tooltips -
-  Utjan". Every tooltip variant (GAMMA UI, UI Rework, HD Icons `utils_ui.UIInfoItem:Update`) goes through
-  `ui_item.get_obj_desc` / `get_sec_desc` -> `build_desc_footer`. `ui_item.item_description` caches the text per
-  item id until any key is released, so our block can lag until then.
+- Hook (1.0.4): wraps `ui_item.item_description` and `ui_item.get_sec_desc` in `on_game_start`. Both the
+  engine's direct description call and GAMMA's `get_obj_desc` use the object hook. Append quest text after the
+  original description returns so its cache still holds only the base text. The widget rebuilds on a new
+  hover. There is no forced rebuild while the same tooltip is open.
 - Active tasks: `task_manager.get_task_manager().task_info` filtered by `db.actor:get_task(tid, true) ~= nil`
   (finished repeatable tasks stay in `task_info` with stage 255; `<tid>_fetch` vars are set when the job is only
   described in dialog or shown on the PDA taskboard, before the player accepts it; 278 of 380 GAMMA fetch configs
@@ -66,13 +66,15 @@ In `mod.json`, both readme titles + history, main script header, both text files
   - multifetch: `required_item_N[_num|_cond]` / `optional_item_N...` read from `task_manager.task_ini` (the module's
     `_M` is local; `m_data.multifetch_data` is only the same table after a load). Cached per task id.
   - DRX retrieve: `status_functor = drx_sl_retrieve_item_task_status`, items in `status_functor_params`.
-  - delivery: pstor `<tid>` = table `{ item_1_sec, target_id }` (`tasks_delivery.script`).
+  - delivery: pstor `<tid>` = table `{ item_1_sec, item_1_id, target_id }` (`tasks_delivery.script`).
+    Read the spawned package ID when rendering an object tooltip. Section previews only have a section name.
 - Giver: `<tid>_target_id` (warfare return target) -> `tsk.task_giver_id` -> story object from the task id prefix
   (same order as `general_fetch_task`'s target). Map: `game_graph():vertex(se.m_game_vertex_id):level_id()` ->
   `alife():level_name` -> translate.
-- Index sec -> entries rebuilt at most once per `INDEX_TTL` (1000 ms) and only while a tooltip is being built.
-  Inventory counting (`count_have`) only for wanted items; multiuse items count uses for fetch tasks (like
-  `utils_item.get_amount(..., 1)`).
+- The item index is rebuilt on demand after task or MCM callbacks, with a fixed 1000 ms `INDEX_TTL` fallback.
+  Inventory counting only runs for wanted items. Multiuse fetch items count uses. A boxed artefact counts
+  as one when the actor has no loose copy. Nimble, Trapper, warfare weapons, and ordinary artefact fetches
+  take their green indicator from the task's evaluated stage, which also handles dev2's parts check.
 - Base GAMMA "337- QoL Bundle - Utjan" `fetch_item_icon.script` draws a quest icon on the same items (fetch,
   delivery, multifetch); we complement it, no conflict.
 

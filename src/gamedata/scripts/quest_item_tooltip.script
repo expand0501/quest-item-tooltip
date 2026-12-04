@@ -1,4 +1,4 @@
--- Quest Item Tooltip 1.0.3 by Expand
+-- Quest Item Tooltip 1.0.4 by Expand
 -- Adds a block to the item tooltip when an active task wants this item:
 --
 --   Needed for tasks:
@@ -10,11 +10,10 @@
 --   fetch       <task_id>_fetch / <task_id>_fetch_count pstor vars (tasks_fetch.script, ~380 GAMMA tasks)
 --   multifetch  required_item_N / optional_item_N lines of the task section (tasks_multifetch.script)
 --   retrieve    status_functor_params of drx_sl_retrieve_item_task_status (DRX storyline)
---   delivery    pstor table <task_id> = { item_1_sec, target_id } (tasks_delivery.script)
+--   delivery    pstor table <task_id> = { item_1_sec, item_1_id, target_id } (tasks_delivery.script)
 -- Only tasks the player has actually taken count (db.actor:get_task(id, true)).
 --
--- Hook: wraps ui_item.build_desc_footer (same way as Crafting Info in Tooltips), so it works for inventory,
--- stash, trade and loot tooltips. ui_item caches the description per item until a key is released.
+-- Append quest text after ui_item returns the base description, so its description cache can stay in place.
 --
 -- Performance: nothing runs per frame. The task -> item index is rebuilt only when a tooltip is built and the
 -- index is older than INDEX_TTL ms (a handful of active tasks). The inventory is counted only for items that
@@ -46,9 +45,10 @@ local cfg = {}
 
 -- Artefact container suffixes accepted by actor_has_fetch_item (tasks_fetch.script)
 local AF_BOX = { "_af_aam", "_af_iam", "_af_aac", "_lead_box" }
+local WEAPON_FETCH = { esc_2_12_stalker_nimble_task_1 = true, jup_b220_trapper_task_3 = true }
 
 -- index[sec] = array of entries:
---   { tid, kind = "fetch"|"multi"|"retrieve"|"deliver", num, cond, optional, uses, box }
+--   { tid, kind = "fetch"|"multi"|"retrieve"|"deliver", num, cond, optional, uses, fetch_sec, boxes, use_stage }
 local index = {}
 local index_time = nil
 local multi_cache = {}  -- task_id -> { req = {...}, opt = {...} } or false (task ini never changes)
@@ -142,11 +142,23 @@ local function rebuild_index(actor)
 			local fsec = load_var(actor, tid .. "_fetch")
 			if type(fsec) == "string" and status_f ~= "drx_sl_money_task_status" and sys:section_exist(fsec) then
 				local num = tonumber(load_var(actor, tid .. "_fetch_count")) or 1
-				local cond = nil
-				if status_f == "actor_has_fetch_weapon_warfare" then
-					cond = 0.6
+				local warfare = status_f == "actor_has_fetch_weapon_warfare"
+				local regular = status_f == "actor_has_fetch_item"
+				local artefact = regular and sfind(fsec, "af_", 1, true) ~= nil
+				local entry = {
+					tid = tid, tsk = tsk, kind = "fetch", num = num, cond = warfare and 0.6 or nil,
+					uses = true, fetch_sec = fsec, use_stage = warfare or artefact or (regular and WEAPON_FETCH[tid]),
+				}
+				add(idx, fsec, entry)
+				if artefact then
+					local boxes = {}
+					for i = 1, #AF_BOX do
+						local box = fsec .. AF_BOX[i]
+						boxes[box] = true
+						add(idx, box, entry)
+					end
+					entry.boxes = boxes
 				end
-				add(idx, fsec, { tid = tid, tsk = tsk, kind = "fetch", num = num, cond = cond, uses = true, box = true })
 			end
 
 			-- Multifetch: item list from the task section
@@ -251,19 +263,28 @@ end
 ------------------------------------------------------------
 -- Counting
 ------------------------------------------------------------
-local function count_have(actor, sec, mincond, uses)
+local function count_have(actor, sec, e)
+	sec = e.fetch_sec or sec
 	local n = 0
-	local multi = uses and IsItem and IsItem("multiuse", sec)
+	local has_box = false
+	local multi = e.uses and IsItem and IsItem("multiuse", sec)
+	local mincond, boxes = e.cond, e.boxes
 	actor:iterate_inventory(function(_, item)
-		if item:section() == sec and ((not mincond) or item:condition() >= mincond) then
+		if not item then return end
+		local item_sec = item:section()
+		if item_sec == sec and (not mincond or item:condition() >= mincond) then
 			if multi then
 				local u = item:get_remaining_uses() or 1
 				n = n + (u > 0 and u or 1)
 			else
 				n = n + 1
 			end
+		elseif boxes and boxes[item_sec] then
+			has_box = true
 		end
 	end, actor)
+	-- The fetch functor accepts a container only when the actor has no loose copy.
+	if n == 0 and has_box then return 1 end
 	return n
 end
 
@@ -317,14 +338,16 @@ local function entry_line(actor, sec, e)
 		parts[#parts + 1] = " (" .. gc("st_qit_optional") .. ")"
 	end
 	if cfg.show_have then
-		local have = count_have(actor, sec, e.cond, e.uses)
-		local c = (have >= e.num) and clr.ok or ((have > 0) and clr.part or clr.none)
+		local have = count_have(actor, sec, e)
+		local ready = have >= e.num
+		if e.use_stage then ready = have > 0 and e.tsk.stage == 1 end
+		local c = ready and clr.ok or ((have > 0) and clr.part or clr.none)
 		parts[#parts + 1] = " - " .. gc("st_qit_have") .. " " .. c .. tostring(have)
 	end
 	return BULLET .. tconcat(parts)
 end
 
-local function quest_block(sec)
+local function quest_block(sec, obj)
 	if not cfg.enabled or type(sec) ~= "string" then return nil end
 	local actor = db.actor
 	if not (actor and actor:alive()) then return nil end
@@ -335,59 +358,59 @@ local function quest_block(sec)
 	end
 
 	local list = index[sec]
-	local boxed = nil
-	if not list then
-		-- Artefact in a container counts for fetch tasks that want the bare artefact
-		for i = 1, #AF_BOX do
-			local suf = AF_BOX[i]
-			local n = #sec - #suf
-			if n > 0 and ssub(sec, n + 1) == suf then
-				local base = index[ssub(sec, 1, n)]
-				if base then
-					for j = 1, #base do
-						if base[j].box then
-							boxed = boxed or {}
-							boxed[#boxed + 1] = base[j]
-						end
-					end
-				end
-				break
-			end
-		end
-		list = boxed
-	end
 	if not list then return nil end
 
-	local lines = { clr.head .. gc("st_qit_header") }
+	local lines
+	local item_id
 	for i = 1, #list do
-		lines[#lines + 1] = entry_line(actor, sec, list[i])
+		local entry = list[i]
+		local show = entry.kind ~= "deliver"
+		if not show and obj then
+			item_id = item_id or obj:id()
+			-- The task writes the package ID after acceptance, which can happen after the index is built.
+			local d = load_var(actor, entry.tid)
+			show = type(d) == "table" and d.item_1_sec == sec and item_id ~= nil and item_id == tonumber(d.item_1_id)
+		end
+		if show and actor:get_task(entry.tid, true) then
+			lines = lines or { clr.head .. gc("st_qit_header") }
+			lines[#lines + 1] = entry_line(actor, sec, entry)
+		end
 	end
-	return tconcat(lines, " \\n") .. " \\n"
+	return lines and (tconcat(lines, " \\n") .. " \\n")
 end
 
 ------------------------------------------------------------
 -- Hook
 ------------------------------------------------------------
-local base_footer = nil
+local base_item_description, base_sec_desc
 
-local function footer(obj, sec, str, ...)
-	local res = base_footer(obj, sec, str, ...)
+local function append_quest(res, sec, obj)
 	if type(res) ~= "string" then return res end
-	local block = quest_block(sec)
+	local block = quest_block(sec, obj)
 	if block then
 		return res .. block
 	end
 	return res
 end
 
+local function item_description(obj, ...)
+	local description = base_item_description(obj, ...)
+	if not (cfg.enabled and obj) then return description end
+	return append_quest(description, obj:section(), obj)
+end
+
+local function get_sec_desc(sec, ...)
+	return append_quest(base_sec_desc(sec, ...), sec)
+end
+
 local function install_hook()
-	if not (ui_item and type(ui_item.build_desc_footer) == "function") then
-		printf("%s ui_item.build_desc_footer not found, tooltip disabled", TAG)
+	if base_item_description then return end
+	if not (ui_item and type(ui_item.item_description) == "function" and type(ui_item.get_sec_desc) == "function") then
+		printf("%s ui_item description functions not found, tooltip disabled", TAG)
 		return
 	end
-	if ui_item.build_desc_footer == footer then return end -- already installed
-	base_footer = ui_item.build_desc_footer
-	ui_item.build_desc_footer = footer
+	base_item_description, base_sec_desc = ui_item.item_description, ui_item.get_sec_desc
+	ui_item.item_description, ui_item.get_sec_desc = item_description, get_sec_desc
 end
 
 ------------------------------------------------------------
@@ -414,6 +437,7 @@ function on_game_start()
 	load_settings()
 	install_hook()
 	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("actor_on_task_callback", reset_state)
 	RegisterScriptCallback("on_game_load", reset_state)
 	RegisterScriptCallback("actor_on_net_destroy", reset_state)
 end
