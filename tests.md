@@ -18,6 +18,12 @@ Written 2026-11-26 for 1.0.2.
   Crafting Info captions and layout still work with DOGMA in `Claude Test` and with stock Crafting Info in `G.A.M.M.A`.
 
 ## Results
+- 2026-12-05, 1.0.4 live link, profile `Claude Test`, save `claude_test`, isolated run `20261205-023111`,
+  `Anomaly QUARK` (`AnomalyDX11AVX.exe`, Quark 1.5.2, modded exes 2026.11.21). PASS 6/6, 74 checks,
+  no failures, skips, or mod Lua errors. The assigned package showed its recipient in Garbage. The duplicate
+  and section preview had no recipient. Both artefact forms showed one with only the boxed artefact carried.
+  The same object description lost and regained the quest block on MCM Apply. DOGMA captions cleared the icons.
+  Nimble and Trapper's branch-specific thresholds, real mouse hover, and the base engine/profile are untested.
 - 2026-11-26, 1.0.2 installed zip, profile `Claude Test`, save `claude_test`, run ids `20261126-205154` (basics,
   17/17) and `20261126-205257` (other 12): PASS fetch, warfare, multifetch, retrieve, not_active, giver, options,
   disabled, no_mcm, saveload. `delivery` UNCLEAR: lines right ("Deliver to Shura Executioner (Truck Cemetery)", item

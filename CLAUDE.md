@@ -84,6 +84,9 @@ In `mod.json`, both readme titles + history, main script header, both text files
   check in `task_manager.script`, no effect here.
 
 ## Tests
+1.0.4 isolated live-link run `20261205-023111` in `Claude Test` passed all six scenarios (74 checks).
+See `tests.md` for engine, save, and coverage.
+
 In-game suite `run.ps1 -Suite qit` (13 scenarios, one launch): plan, method and what stays manual in `tests.md`.
 First run 2026-11-26 (1.0.2 installed zip, profile `Claude Test`, save `claude_test`, run ids `20261126-205154` +
 `-205257`; launches made by the coordinating session with Expand's OK): 11 PASS, `delivery` UNCLEAR (no far story NPC

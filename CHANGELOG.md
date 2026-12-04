@@ -3,6 +3,7 @@
 - 1.0.4: Delivery tooltips identify the actual quest package. Loose and boxed artefacts report the same
   count for a task, and weapon and artefact fetches use the task's readiness for the green indicator.
   Quest text refreshes when the tooltip is reopened even if GAMMA still has the base description cached.
+  The six focused scenarios passed in `Claude Test` on 2026-12-05 (74 checks, run `20261205-023111`).
 
 - 1.0.3: Crafting Info caption drawn over its icons when DOGMA weapon tooltips is installed. DOGMA restacks the
   info box after Crafting Info and moves the icon blocks with `UIInfoItem:Sync_Y`, but not their captions. The layout
