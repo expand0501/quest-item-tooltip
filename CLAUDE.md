@@ -42,7 +42,8 @@ is (map name only, no exact position). Shipped readmes: `src/README_EN.txt`, `sr
 In `mod.json`, both readme titles + history, main script header, both text files (comment line + MCM credits).
 
 ## How it works (keep)
-- Hook (1.0.4): wraps `ui_item.item_description` and `ui_item.get_sec_desc` in `on_game_start`. Both the
+- Hook: wraps `ui_item.item_description` and `ui_item.get_sec_desc` in `on_game_start`. Starting with 1.0.5,
+  a one-shot event after the actor first-update callbacks reattaches the section hook after DOGMA. Both the
   engine's direct description call and GAMMA's `get_obj_desc` use the object hook. Append quest text after the
   original description returns so its cache still holds only the base text. The widget rebuilds on a new
   hover. There is no forced rebuild while the same tooltip is open.
@@ -94,7 +95,7 @@ found, runner widened), `craft_layout` FAIL = real layout bug with DOGMA (below)
 `20261126-210512`. No Lua errors from the mod; the
 1.0.2 `__eq` path (4 info-box updates in a row with new containers) ran without error.
 
-## Open bug: Crafting Info caption over its icons when DOGMA weapon tooltips is active (found 2026-11-26)
+## Crafting Info caption history with DOGMA weapon tooltips (found 2026-11-26)
 - **Seen** (autotest `craft_layout`, real `UIInfoItem` with Crafting Info icons): caption `recipes_txt` at y 267 while
   its icon grid spans 217-497 (prt_i_copper) and 201 vs 189-389 (prt_i_transistors): the caption sits inside the icons.
   Third item: caption 173, grid 189 (box 173 + prof offset 16) = correct. Caption and box are both children of
@@ -114,6 +115,9 @@ found, runner widened), `craft_layout` FAIL = real layout bug with DOGMA (below)
   Crafting Info's own `Sync_Finale` uses `Sync_Y` too, so both stackers keep the caption with its box. Cheap (two
   rawequal checks per call). Regression check: `craft_layout` (`caption_above_*`); the runner now logs box y and prof
   offset per round.
+
+  In 1.0.5 the final direct `Sync_H` call can fit crafting grids beside the stats when DOGMA owns
+  `Update`. `Sync_Y` preserves that column and only moves captions when their Y changes.
 
 ## Open items
 - Not covered yet: other GAMMA task types with item requirements (intercept artefact, urgent orders, NTA stash,

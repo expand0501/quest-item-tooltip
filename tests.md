@@ -4,6 +4,22 @@ Runner: `tools\autotest\mod\gamedata\scripts\zzz_claude_autotest_qit.script` (fl
 `F:\Anomaly\appdata\logs\claude_autotest_qit.log`). Tests the installed zip unchanged (no test hooks in the mod).
 Written 2026-11-26 for 1.0.2.
 
+## 1.0.5 regression plan
+
+- Cold-start with DOGMA in `v34 - fatal error mod setup`. Load a save with a wanted section. Compare
+  its workshop preview with an actual item. Toggle Enable, reopen both, and reload the save.
+- Hover a tall Crafting Info tooltip with room beside the stats and one without room. Check the first
+  visible frame, both captions, the bottom of the tooltip, and a stationary hover. Compare stock Crafting Info
+  in `G.A.M.M.A` and repeat with the layout option off.
+- For Nimble and Trapper, compare 89% and 95% weapons in the installed Tasks QoL Pack, and a weapon
+  above 80% with a failing required part on `dev2`. Check the hint and stage colour.
+- Compare multifetch items below, at, and above a 75% cutoff. A warfare weapon at the 60% cutoff
+  should still count.
+
+Local LuaJIT 2.0 fixtures covered DOGMA's section hook capture and reinstall, save-load callbacks,
+MCM toggling, both condition boundaries, the existing weapon functors from `main` and `dev2`, and the
+stock and DOGMA crafting layout paths with simulated widgets. No game launch for 1.0.5 yet.
+
 ## 1.0.4 regression plan
 
 - `delivery`: after the task spawns its package, compare its object tooltip with a second object of the same

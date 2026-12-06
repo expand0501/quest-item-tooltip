@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Quest Item Tooltip 1.0.4 by Expand -->
+<!-- Quest Item Tooltip 1.0.5 by Expand -->
 <string_table>
 	<string id="st_qit_header">
 		<text>Нужно для заданий:</text>
@@ -12,6 +12,12 @@
 	</string>
 	<string id="st_qit_cond">
 		<text>состояние не ниже</text>
+	</string>
+	<string id="st_qit_cond_above">
+		<text>состояние выше</text>
+	</string>
+	<string id="st_qit_quest_weapon_cond">
+		<text>оружие и необходимые детали должны пройти проверку состояния</text>
 	</string>
 	<string id="st_qit_optional">
 		<text>по желанию, доплата</text>
@@ -27,7 +33,7 @@
 		<text>Квестовые предметы в подсказке</text>
 	</string>
 	<string id="ui_mcm_quest_item_tooltip_credits">
-		<text>Quest Item Tooltip 1.0.4, автор Expand. Показывает в подсказке предмета, какое из ваших активных заданий его требует, сколько нужно и на какой локации находится заказчик.</text>
+		<text>Quest Item Tooltip 1.0.5, автор Expand. Показывает в подсказке предмета, какое из ваших активных заданий его требует, сколько нужно и на какой локации находится заказчик.</text>
 	</string>
 	<string id="ui_mcm_quest_item_tooltip_enabled">
 		<text>Включить</text>
@@ -83,7 +89,7 @@
 		<text>Исправить раскладку иконок Crafting Info</text>
 	</string>
 	<string id="ui_mcm_quest_item_tooltip_fix_craft_layout_desc">
-		<text>Для мода "Crafting Info in Tooltips" с включёнными иконками: подписи "Используется для крафта / приготовления" ставятся над своими иконками, а иконки не выходят за подсказку (если подсказка не помещается на экран - столбцом рядом с характеристиками). Без этого мода ничего не делает.</text>
+		<text>Подписи к крафту и готовке остаются над иконками. Если высокая подсказка не помещается, иконки переносятся в столбец справа от характеристик, когда там хватает места. Иначе они остаются внизу. Чтобы увидеть изменения, откройте подсказку заново.</text>
 	</string>
 
 	<string id="ui_mcm_quest_item_tooltip_hdr_debug">

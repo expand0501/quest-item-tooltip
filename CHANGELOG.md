@@ -1,5 +1,9 @@
 # Changelog - Quest Item Tooltip by Expand
 
+- 1.0.5: Restore quest lines in section previews after DOGMA refreshes its hook. Allow tall
+  Crafting Info tooltips to use a side column under DOGMA and skip unchanged caption positions.
+  Explain weapon condition for Nimble and Trapper and match multifetch's strict condition cutoff.
+
 - 1.0.4: Delivery tooltips identify the actual quest package. Loose and boxed artefacts report the same
   count for a task, and weapon and artefact fetches use the task's readiness for the green indicator.
   Quest text refreshes when the tooltip is reopened even if GAMMA still has the base description cached.

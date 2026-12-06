@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- Quest Item Tooltip 1.0.4 by Expand -->
+<!-- Quest Item Tooltip 1.0.5 by Expand -->
 <string_table>
 	<string id="st_qit_header">
 		<text>Needed for tasks:</text>
@@ -12,6 +12,12 @@
 	</string>
 	<string id="st_qit_cond">
 		<text>condition at least</text>
+	</string>
+	<string id="st_qit_cond_above">
+		<text>condition above</text>
+	</string>
+	<string id="st_qit_quest_weapon_cond">
+		<text>weapon and any required parts must pass the condition check</text>
 	</string>
 	<string id="st_qit_optional">
 		<text>optional, extra pay</text>
@@ -27,7 +33,7 @@
 		<text>Quest Item Tooltip</text>
 	</string>
 	<string id="ui_mcm_quest_item_tooltip_credits">
-		<text>Quest Item Tooltip 1.0.4 by Expand. Shows in the item tooltip which of your active tasks wants this item, how many, and on which map the task giver is.</text>
+		<text>Quest Item Tooltip 1.0.5 by Expand. Shows in the item tooltip which of your active tasks wants this item, how many, and on which map the task giver is.</text>
 	</string>
 	<string id="ui_mcm_quest_item_tooltip_enabled">
 		<text>Enable</text>
@@ -83,7 +89,7 @@
 		<text>Fix Crafting Info icon layout</text>
 	</string>
 	<string id="ui_mcm_quest_item_tooltip_fix_craft_layout_desc">
-		<text>For "Crafting Info in Tooltips" with item icons on: puts the "Used for crafting / cooking" captions above their icons and keeps the icons inside the tooltip (in a column next to the stats when the tooltip is too tall for the screen). No effect without that mod.</text>
+		<text>Keeps the crafting and cooking captions above their icons. Tall tooltips use a column beside the stats when there is room. Otherwise the icons stay stacked below. Reopen the tooltip to see changes.</text>
 	</string>
 
 	<string id="ui_mcm_quest_item_tooltip_hdr_debug">

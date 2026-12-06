@@ -1,4 +1,4 @@
--- Quest Item Tooltip 1.0.4 by Expand
+-- Quest Item Tooltip 1.0.5 by Expand
 -- Adds a block to the item tooltip when an active task wants this item:
 --
 --   Needed for tasks:
@@ -20,14 +20,15 @@
 -- some task wants.
 
 local pairs, type, tostring, tonumber = pairs, type, tostring, tonumber
-local floor = math.floor
 local sfind, ssub, gmatch = string.find, string.sub, string.gmatch
 local tconcat = table.concat
+local format = string.format
 local time_global = time_global
 
 local TAG = "[QuestItemTooltip]"
 local INDEX_TTL = 1000 -- ms; how old the task index may be when a tooltip is built
 local BULLET = " \149 "  -- cp1251 bullet, same as ui_item.script
+local SECTION_HOOK_EVENT = "quest_item_tooltip_section_hook"
 
 -- Used when MCM is missing. Must match quest_item_tooltip_mcm.script.
 local DEFAULTS = {
@@ -57,7 +58,7 @@ local clr = {}          -- colour codes, filled in on_game_start
 
 local function dbg(fmt, ...)
 	if cfg.debug then
-		printf("%s %s", TAG, string.format(fmt, ...))
+		printf("%s %s", TAG, format(fmt, ...))
 	end
 end
 
@@ -145,9 +146,11 @@ local function rebuild_index(actor)
 				local warfare = status_f == "actor_has_fetch_weapon_warfare"
 				local regular = status_f == "actor_has_fetch_item"
 				local artefact = regular and sfind(fsec, "af_", 1, true) ~= nil
+				local weapon_rule = regular and WEAPON_FETCH[tid]
 				local entry = {
 					tid = tid, tsk = tsk, kind = "fetch", num = num, cond = warfare and 0.6 or nil,
-					uses = true, fetch_sec = fsec, use_stage = warfare or artefact or (regular and WEAPON_FETCH[tid]),
+					uses = true, fetch_sec = fsec, use_stage = warfare or artefact or weapon_rule,
+					weapon_rule = weapon_rule,
 				}
 				add(idx, fsec, entry)
 				if artefact then
@@ -269,10 +272,15 @@ local function count_have(actor, sec, e)
 	local has_box = false
 	local multi = e.uses and IsItem and IsItem("multiuse", sec)
 	local mincond, boxes = e.cond, e.boxes
+	local strict = e.kind == "multi"
 	actor:iterate_inventory(function(_, item)
 		if not item then return end
 		local item_sec = item:section()
-		if item_sec == sec and (not mincond or item:condition() >= mincond) then
+		if item_sec == sec then
+			if mincond then
+				local condition = item:condition()
+				if not (condition >= mincond) or (strict and condition == mincond) then return end
+			end
 			if multi then
 				local u = item:get_remaining_uses() or 1
 				n = n + (u > 0 and u or 1)
@@ -332,7 +340,11 @@ local function entry_line(actor, sec, e)
 	end
 	parts[#parts + 1] = gc("st_qit_bring") .. " " .. clr.num .. tostring(e.num) .. clr.text
 	if e.cond then
-		parts[#parts + 1] = ", " .. gc("st_qit_cond") .. " " .. tostring(floor(e.cond * 100 + 0.5)) .. "%"
+		local condition_text = e.kind == "multi" and "st_qit_cond_above" or "st_qit_cond"
+		parts[#parts + 1] = ", " .. gc(condition_text) .. " " .. format("%g", e.cond * 100) .. "%"
+	elseif e.weapon_rule then
+		-- The task functor owns the exact rule. GAMMA main and dev2 use different condition checks.
+		parts[#parts + 1] = ", " .. gc("st_qit_quest_weapon_cond")
 	end
 	if e.optional then
 		parts[#parts + 1] = " (" .. gc("st_qit_optional") .. ")"
@@ -382,7 +394,8 @@ end
 ------------------------------------------------------------
 -- Hook
 ------------------------------------------------------------
-local base_item_description, base_sec_desc
+local base_item_description
+local section_hook
 
 local function append_quest(res, sec, obj)
 	if type(res) ~= "string" then return res end
@@ -399,18 +412,41 @@ local function item_description(obj, ...)
 	return append_quest(description, obj:section(), obj)
 end
 
-local function get_sec_desc(sec, ...)
-	return append_quest(base_sec_desc(sec, ...), sec)
+local function install_section_hook()
+	local base_sec_desc = ui_item and ui_item.get_sec_desc
+	if type(base_sec_desc) ~= "function" or base_sec_desc == section_hook then return end
+
+	local function get_sec_desc(sec, ...)
+		local description = base_sec_desc(sec, ...)
+		-- An outer wrapper can still call an older copy of this hook. Append only once.
+		if section_hook ~= get_sec_desc then return description end
+		return append_quest(description, sec)
+	end
+	section_hook = get_sec_desc
+	ui_item.get_sec_desc = get_sec_desc
 end
 
 local function install_hook()
-	if base_item_description then return end
-	if not (ui_item and type(ui_item.item_description) == "function" and type(ui_item.get_sec_desc) == "function") then
-		printf("%s ui_item description functions not found, tooltip disabled", TAG)
-		return
+	if not base_item_description then
+		if ui_item and type(ui_item.item_description) == "function" then
+			base_item_description = ui_item.item_description
+			ui_item.item_description = item_description
+		else
+			printf("%s ui_item.item_description not found", TAG)
+		end
 	end
-	base_item_description, base_sec_desc = ui_item.item_description, ui_item.get_sec_desc
-	ui_item.item_description, ui_item.get_sec_desc = item_description, get_sec_desc
+	install_section_hook()
+end
+
+local function refresh_section_hook()
+	install_section_hook()
+	return true
+end
+
+local function after_actor_spawn()
+	-- DOGMA reinstalls its loadout description function during first update, including on reload.
+	-- Run once after those callbacks so its captured base and the quest footer both stay in the chain.
+	CreateTimeEvent(0, SECTION_HOOK_EVENT, 0, refresh_section_hook)
 end
 
 ------------------------------------------------------------
@@ -419,6 +455,11 @@ end
 local function reset_state()
 	index = {}
 	index_time = nil
+end
+
+local function on_actor_teardown()
+	RemoveTimeEvent(0, SECTION_HOOK_EVENT)
+	reset_state()
 end
 
 local function on_option_change()
@@ -439,5 +480,6 @@ function on_game_start()
 	RegisterScriptCallback("on_option_change", on_option_change)
 	RegisterScriptCallback("actor_on_task_callback", reset_state)
 	RegisterScriptCallback("on_game_load", reset_state)
-	RegisterScriptCallback("actor_on_net_destroy", reset_state)
+	RegisterScriptCallback("actor_on_first_update", after_actor_spawn)
+	RegisterScriptCallback("actor_on_net_destroy", on_actor_teardown)
 end

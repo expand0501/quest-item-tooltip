@@ -1,4 +1,4 @@
-Quest Item Tooltip 1.0.4 by Expand
+Quest Item Tooltip 1.0.5 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
@@ -44,14 +44,16 @@ COMPATIBILITY
 cooking" captions in the wrong place: below their icons on items with a long description, and on the
 first stats line with the icons below the tooltip when the tooltip is too tall for the screen. This mod
 lays these blocks out again: caption, then icons, under the description and stats; only when that does
-not fit on the screen, in a column right of the stats. Can be turned off in MCM. Does nothing without
-Crafting Info.
+not fit on the screen, in a column right of the stats when there is room. With DOGMA, icons
+stay below if the column cannot fit. Reopen the tooltip after changing the setting in MCM.
 
 PERFORMANCE
-Nothing runs every frame. The list of wanted items is read from your active tasks only when a tooltip
-is built (at most once per second), and your inventory is counted only for items a task wants.
+Quest data is read when a tooltip is built. The task index refreshes after task changes or when it
+is older than one second. Inventory counting is limited to wanted items. Crafting captions move
+when their icon blocks change position.
 
 VERSION HISTORY
+1.0.5 - DOGMA section previews retain quest text. Tall crafting tooltips can use a side column with DOGMA. Captions skip unchanged positions. Nimble and Trapper weapon jobs show a condition hint, and multifetch counts follow the task cutoff.
 1.0.4 - Only the assigned delivery package shows its recipient. Boxed and loose artefacts show the same task count. Weapon and artefact fetch colours follow task readiness, and quest text refreshes when you reopen the tooltip.
 1.0.3 - Crafting Info captions stay above their icons when DOGMA weapon tooltips moves the icon blocks (caption was drawn over the icons).
 1.0.2 - Fixed a crash when opening item tooltips with Crafting Info in Tooltips installed ("No such operator [__eq] defined in class [UICellContainer]").
