@@ -1,4 +1,4 @@
--- Quest Item Tooltip 1.0.5 by Expand - layout fix for "Crafting Info in Tooltips" (Utjan)
+-- Quest Item Tooltip 1.0.6 by Expand - layout fix for "Crafting Info in Tooltips" (Utjan)
 --
 -- Crafting Info (icon mode) puts "Used for crafting / cooking" icons under the description. Two layout bugs:
 --  1. Its caption window gets the height of the whole description, and X-Ray centres text vertically, so the
@@ -35,15 +35,14 @@ local SCREEN_H = 768                    -- UI height; Crafting Info uses the sam
 local STACK_H = 764                     -- DOGMA starts trimming the description above this height
 
 local enabled = true
-local debug = false
+local debug_log = false
 local installed = false
 local orig = {}
 
 local function load_settings()
-	local v = ui_mcm and ui_mcm.get and ui_mcm.get("quest_item_tooltip/fix_craft_layout")
-	if v == nil then v = true end
-	enabled = v
-	debug = ui_mcm and ui_mcm.get and ui_mcm.get("quest_item_tooltip/debug") or false
+	-- Defaults live in quest_item_tooltip.script (the mod's only defaults table)
+	enabled = quest_item_tooltip.setting("fix_craft_layout")
+	debug_log = quest_item_tooltip.setting("debug")
 end
 
 local function bottom_of(w)
@@ -211,7 +210,7 @@ local function relayout(self, stack_tail, offset, restore, keep_below)
 
 	local fh = max(left_bottom, bottom) + pad
 	frame:SetWndSize(vector2():set(fw, fh))
-	if debug then
+	if debug_log then
 		printf("%s craft layout: %s, %d block(s), item lists %s, frame height %d", TAG, mode, #list,
 			have_tbl and "known" or "unknown", fh)
 	end
@@ -404,7 +403,7 @@ local function update(self, ...)
 	elseif (not self.__qit_healed) and abs(frame:GetHeight() - fh) > 0.5 then
 		-- another script resized the frame after us: lay out once more, at most once per built block
 		self.__qit_healed = true
-		if debug then
+		if debug_log then
 			printf("%s craft layout: frame height changed by another script (%d -> %d), layout again", TAG,
 				fh, frame:GetHeight())
 		end

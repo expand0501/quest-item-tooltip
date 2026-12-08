@@ -5,36 +5,34 @@ is (map name only, no exact position). Shipped readmes: `src/README_EN.txt`, `sr
 
 ## Files
 - `src/gamedata/scripts/quest_item_tooltip.script`: all logic (log tag `[QuestItemTooltip]`).
-- `src/gamedata/scripts/quest_item_tooltip_mcm.script`: MCM (id `quest_item_tooltip`, one page). Defaults must match
-  `DEFAULTS` in the main script.
-- `src/gamedata/scripts/quest_item_tooltip_craft_layout.script` (0.1.2): fix for "279- Crafting Info in Tooltips -
-  Utjan" icon mode. When the tooltip frame is > 768 high, Crafting Info calls `UIInfoItem:MoveRecipesRightVertical`,
-  which is broken (caption right-aligned on the first stats line, scroll view stretched to frame height so icons
-  drop below the tooltip, then `Sync_Finale(true, nil, desc, frame)` cuts the frame to the description). Its normal
-  layout is broken too: `SyncRecipesText` gives the caption window the description's height and X-Ray centres text
-  vertically (CUILines default), so the caption slides below its icons on long descriptions (0.1.3, artefact "Zuda").
-  We make that method a no-op, record each container's item list in a wrapped `AddRecipesContainer` (also marks
-  "built this update"), and after Crafting Info's `Update` lay out all shown blocks (`recipes`, `cooking`) ourselves:
-  under desc/stats/ammo/parts first; only if that is taller than 768, in one column right of the visible stats
-  content (skipped if < 90 wide or it would hit ammo/parts below the stats); then fit the frame. Installed on the first `actor_on_first_update` (Crafting Info is `zzz_*`, loads after us). MCM
-  `fix_craft_layout`, default true (own default in that script). Crafting Info is identical on GAMMA `main` and
-  `dev2`. Reported by Expand 2026-11-15 (blind dog meat tooltip, our 3 lines pushed it over 768); 0.1.2 confirmed fixing
-  that tooltip in game. 0.1.3: "Zuda" fixed, but the first tooltip after loading a save still
-  showed Crafting Info's own layout (cause unknown; screenshots 2026-11-15). 0.1.4: layout triggers on new
-  `self.CC.recipes/cooking` objects (identity, not our add wrapper) and once per built block when the frame height
-  changed after us; below-layout only moves the grid. Debug log lines `craft layout: ...` show what happened.
-  0.1.4 tested in game by Expand (2026-11-15) and released unchanged as 1.0.0.
-  1.0.1 (2026-11-17, profile `v31.1 - radiation rework`): caption was below its icons again (Zuda, screenshot).
-  Cause (from code, not yet confirmed in game): DOGMA weapon tooltips (`zzzz_dogma_gui_weapon_tooltips_main`, active)
-  re-installs its own `UIInfoItem.Update`/`Show` on top in `actor_on_update` ("reclaim"), dropping our Update wrapper.
-  Never fight that (recursion). Hooks that survive: `SyncRecipesText` (caption one line high, top aligned) and
-  `Sync_Finale` (the frame cut after our no-op `MoveRecipesRightVertical` becomes "fit frame to all content").
-  Column mode needs the Update wrapper, so with DOGMA tall tooltips show icons under the stats. The winning
-  Crafting Info copy in this profile is `UI Rework G.A.M.M.A. Style` (offsets 30, same method names).
-  1.0.2 (2026-11-18): crash `No such operator [__eq] defined in class [UICellContainer]` at `update` (released as
-  1.0.0 line 234). Lua-defined luabind classes (`UICellContainer`, `UIInfoItem` widgets) have no `__eq`: `==`/`~=`
-  between two different instances of the same class is a Lua error (nil vs object is fine, same object is fine).
-  **Always compare UI objects with `rawequal`.** Not yet confirmed in game.
+  `DEFAULTS` is the mod's only defaults table; `setting(key)` (MCM value or default) and `get_default(key)` are the
+  public helpers the other two scripts use.
+- `src/gamedata/scripts/quest_item_tooltip_mcm.script`: MCM (id `quest_item_tooltip`, one page). Every `def` comes
+  from `quest_item_tooltip.get_default`.
+- `src/gamedata/scripts/quest_item_tooltip_craft_layout.script`: fix for "279- Crafting Info in Tooltips - Utjan"
+  icon mode (MCM `fix_craft_layout`, default true). Crafting Info's own layout is broken in two ways:
+  - `SyncRecipesText` gives the caption the description's height, and X-Ray centres text vertically, so the caption
+    slides below its icons.
+  - Above a 768 high frame, `MoveRecipesRightVertical` puts the caption on the first stats line and stretches the
+    icon view to the frame height. `Sync_Finale(true, nil, desc, frame)` then cuts the frame to the description.
+
+  What we do:
+  - `MoveRecipesRightVertical` becomes a no-op. The `Sync_Finale` cut after it becomes "fit the frame to all
+    content".
+  - A wrapped `AddRecipesContainer` records each container's item list.
+  - After Crafting Info's `Update`, we lay out the shown blocks (`recipes`, `cooking`) under
+    desc/stats/ammo/parts. Only when that is taller than 768 do they go in one column right of the stats (not if
+    the column is < 90 wide or would hit ammo/parts). Then we fit the frame.
+  - The layout runs again when `self.CC.recipes/cooking` are new objects, and once per built block when another
+    script changed the frame height after us.
+  - Installed on the first `actor_on_first_update` (Crafting Info is `zzz_*` and loads after us).
+
+  DOGMA weapon tooltips (`zzzz_dogma_gui_weapon_tooltips_main`) re-installs its own `UIInfoItem.Update`/`Show` in
+  `actor_on_update`, which drops our Update wrapper. Never fight that (recursion). The hooks that survive are
+  `SyncRecipesText`, `Sync_Finale`, `Sync_Y` (keeps captions with their boxes) and `Sync_H` (column beside the stats
+  in DOGMA's final stack). Crafting Info is identical on GAMMA `main` and `dev2`. Debug lines: `craft layout: ...`.
+  **Always compare UI objects with `rawequal`.** Lua-defined luabind classes (`UICellContainer`, `UIInfoItem`
+  widgets) have no `__eq`, so `==` between two different instances is a Lua error (1.0.2 crash).
 - `src/gamedata/configs/text/{eng,rus}/ui_st_quest_item_tooltip.xml`: tooltip words (`st_qit_*`) + MCM strings
   (rus = Windows-1251).
 

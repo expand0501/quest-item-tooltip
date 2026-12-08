@@ -1,4 +1,4 @@
--- Quest Item Tooltip 1.0.5 by Expand
+-- Quest Item Tooltip 1.0.6 by Expand
 -- Adds a block to the item tooltip when an active task wants this item:
 --
 --   Needed for tasks:
@@ -30,17 +30,32 @@ local INDEX_TTL = 1000 -- ms; how old the task index may be when a tooltip is bu
 local BULLET = " \149 "  -- cp1251 bullet, same as ui_item.script
 local SECTION_HOOK_EVENT = "quest_item_tooltip_section_hook"
 
--- Used when MCM is missing. Must match quest_item_tooltip_mcm.script.
+-- The only defaults table: quest_item_tooltip_mcm.script reads its def values from it, and every script of the
+-- mod reads its settings with setting() below.
 local DEFAULTS = {
-	enabled       = true,
-	show_giver    = true,
-	show_level    = true,
-	show_title    = false,
-	show_have     = true,
-	show_optional = true,
-	show_delivery = true,
-	debug         = false,
+	enabled          = true,
+	show_giver       = true,
+	show_level       = true,
+	show_title       = false,
+	show_have        = true,
+	show_optional    = true,
+	show_delivery    = true,
+	fix_craft_layout = true,
+	debug            = false,
 }
+
+-- Default value of one option (for the MCM tree).
+function get_default(key)
+	return DEFAULTS[key]
+end
+
+-- Current value of one option: the MCM value, or the default when MCM or the option is missing.
+-- Call only after script load (ui_mcm.get asserts during load and on_mcm_load).
+function setting(key)
+	local v = ui_mcm and ui_mcm.get and ui_mcm.get("quest_item_tooltip/" .. key)
+	if v == nil then v = DEFAULTS[key] end
+	return v
+end
 
 local cfg = {}
 
@@ -66,14 +81,8 @@ end
 -- Settings
 ------------------------------------------------------------
 local function load_settings()
-	local mcm = ui_mcm and ui_mcm.get
-	for k, def in pairs(DEFAULTS) do
-		local v = nil
-		if mcm then
-			v = mcm("quest_item_tooltip/" .. k)
-		end
-		if v == nil then v = def end
-		cfg[k] = v
+	for k in pairs(DEFAULTS) do
+		cfg[k] = setting(k)
 	end
 	index_time = nil
 end

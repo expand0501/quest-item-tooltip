@@ -1,5 +1,8 @@
 # Changelog - Quest Item Tooltip by Expand
 
+- 1.0.6: Code cleanup, no gameplay change. The main script holds the mod's only defaults table; the MCM menu and
+  the Crafting Info layout fix read their defaults and settings from it. Renamed the layout script's `debug` local.
+
 - 1.0.5: Restore quest lines in section previews after DOGMA refreshes its hook. Allow tall
   Crafting Info tooltips to use a side column under DOGMA and skip unchanged caption positions.
   Explain weapon condition for Nimble and Trapper and match multifetch's strict condition cutoff.

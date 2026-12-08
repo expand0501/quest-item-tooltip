@@ -1,4 +1,4 @@
-Quest Item Tooltip 1.0.5 by Expand
+Quest Item Tooltip 1.0.6 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
@@ -53,6 +53,7 @@ is older than one second. Inventory counting is limited to wanted items. Craftin
 when their icon blocks change position.
 
 VERSION HISTORY
+1.0.6 - Code cleanup: all settings defaults now come from one place. No change in game.
 1.0.5 - DOGMA section previews retain quest text. Tall crafting tooltips can use a side column with DOGMA. Captions skip unchanged positions. Nimble and Trapper weapon jobs show a condition hint, and multifetch counts follow the task cutoff.
 1.0.4 - Only the assigned delivery package shows its recipient. Boxed and loose artefacts show the same task count. Weapon and artefact fetch colours follow task readiness, and quest text refreshes when you reopen the tooltip.
 1.0.3 - Crafting Info captions stay above their icons when DOGMA weapon tooltips moves the icon blocks (caption was drawn over the icons).
