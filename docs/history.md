@@ -34,3 +34,5 @@ found, runner widened), `craft_layout` FAIL = real layout bug with DOGMA (below)
 No crash, save or gameplay bugs found. Cleanups made after it, built as 1.0.6: one defaults table in
 the main script (`setting`, `get_default`), read by the MCM and layout scripts; layout script's `debug` local renamed
 to `debug_log`; layout history moved here from `CLAUDE.md`.
+
+1.0.6 tested in game by Expand 2026-12-09 and released.
