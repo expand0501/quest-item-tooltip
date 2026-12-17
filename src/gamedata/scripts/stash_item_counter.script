@@ -1,4 +1,4 @@
--- Stash Item Counter, part of Item Tooltips 1.1.0 by Expand
+-- Stash Item Counter, part of Item Tooltips 1.1.1 by Expand
 -- Item tooltip: how many of this item you carry and how many lie in all your stashes (any map).
 -- PDA taskboard / task offers: adds the all-stashes total next to "in nearby stashes".
 --
@@ -10,7 +10,7 @@
 -- when the item is put into a stash or seen there online; an item never seen counts as 1.
 --
 -- Performance: nothing runs per frame. The stash index is rebuilt only when a tooltip or task text needs it
--- and it is out of date, and once when the game is saved.
+-- and it is out of date, and once when the game is saved (not while stash counts are switched off).
 
 local pairs, type, tostring, pcall = pairs, type, tostring, pcall
 local tconcat = table.concat
@@ -342,10 +342,12 @@ local function on_put_in_box(_, item)
 end
 
 local function on_save_state(m_data)
-	-- Records the uses of everything that is online right now.
+	-- Records the uses of everything that is online right now, only while something shows stash counts.
 	-- A failure here must never break the save itself.
-	local ok, err = pcall(rebuild_index)
-	if not ok then printf("%s index failed on save: %s", TAG, tostring(err)) end
+	if cfg.enabled and (cfg.show_stashes or cfg.taskboard) then
+		local ok, err = pcall(rebuild_index)
+		if not ok then printf("%s index failed on save: %s", TAG, tostring(err)) end
+	end
 	m_data[SAVE_KEY] = { version = 1, uses = uses_memory }
 end
 
