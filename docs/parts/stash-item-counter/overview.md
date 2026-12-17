@@ -35,3 +35,4 @@ requirements show the all-stashes total after "in nearby stashes". Log tag `[Sta
 
 - Not tested in game. Public repository `expand0501/stash-item-counter` (2026-12-09); no GitHub release yet.
 - Artefacts inside lead boxes / containers are counted as the container section, not as the artefact.
+- MCM `count_uses` (default on): tooltip amounts of multi-use items in uses; off = number of items. Taskboard total and task lines stay in the game's units.

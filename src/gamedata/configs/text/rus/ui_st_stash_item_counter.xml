@@ -34,6 +34,12 @@
 	<string id="ui_mcm_stash_item_counter_show_stashes_desc">
 		<text>Всего в ваших рюкзаках, мебельных контейнерах и хранилищах верстаков на всех локациях.</text>
 	</string>
+	<string id="ui_mcm_stash_item_counter_count_uses">
+		<text>Считать многоразовые по использованиям</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_count_uses_desc">
+		<text>Вкл: подсказка считает оставшиеся использования; далёкие, ещё не виденные модом предметы считаются за 1. Выкл: считаются сами предметы. На счётчики заданий не влияет.</text>
+	</string>
 	<string id="ui_mcm_stash_item_counter_show_zero">
 		<text>Показывать нулевые значения</text>
 	</string>

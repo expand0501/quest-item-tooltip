@@ -1,5 +1,7 @@
 # Changelog - Quest Item Tooltip by Expand
 
+- 1.2.0: MCM switch for the stash counter: multi-use items by uses (default) or by number of items.
+
 - 1.1.1: With the stash counter or its stash counts switched off, saving no longer reads all your stashes.
 
 - 1.1.0: Stash Item Counter 0.1.1 merged in; the mod is now "Item Tooltips". No gameplay change, MCM settings carry over. Remove the separate Stash Item Counter.

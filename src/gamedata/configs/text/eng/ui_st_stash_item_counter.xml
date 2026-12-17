@@ -34,6 +34,12 @@
 	<string id="ui_mcm_stash_item_counter_show_stashes_desc">
 		<text>Total in your backpacks, furniture containers and workshop storage on every map.</text>
 	</string>
+	<string id="ui_mcm_stash_item_counter_count_uses">
+		<text>Count multi-use items by uses</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_count_uses_desc">
+		<text>On: the tooltip counts remaining uses; far-away items the mod has not seen yet count as 1. Off: it counts the items themselves. Task counters are not affected.</text>
+	</string>
 	<string id="ui_mcm_stash_item_counter_show_zero">
 		<text>Show zero counts</text>
 	</string>

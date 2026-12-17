@@ -1,4 +1,4 @@
--- Stash Item Counter, part of Item Tooltips 1.1.1 by Expand
+-- Stash Item Counter, part of Item Tooltips 1.2.0 by Expand
 -- Item tooltip: how many of this item you carry and how many lie in all your stashes (any map).
 -- PDA taskboard / task offers: adds the all-stashes total next to "in nearby stashes".
 --
@@ -26,6 +26,7 @@ local DEFAULTS = {
 	enabled        = true,
 	show_inventory = true,
 	show_stashes   = true,
+	count_uses     = true,
 	show_zero      = false,
 	show_levels    = false,
 	taskboard      = true,
@@ -141,6 +142,8 @@ local function rebuild_index()
 				if se then
 					local sec = se:section_name()
 					local amount, units = measure(id, se, sec, seen_memory)
+					-- units stay as the game counts them; only the tooltip amount follows the setting.
+					if not cfg.count_uses and is_multiuse(sec) then amount = 1 end
 					local e = new_index[sec]
 					if not e then
 						e = { amount = 0, units = 0, levels = {} }
@@ -173,7 +176,7 @@ end
 
 local function inventory_amount(actor, sec)
 	local n = 0
-	local multi = is_multiuse(sec)
+	local multi = cfg.count_uses and is_multiuse(sec)
 	actor:iterate_inventory(function(_, item)
 		if item and item:section() == sec then
 			if IsAmmo(item) then
@@ -327,6 +330,11 @@ local function refresh_section_hook()
 	return true
 end
 
+local function on_option_change()
+	load_settings()
+	invalidate()
+end
+
 local function on_first_update()
 	-- DOGMA reinstalls its description function during first update; reattach after those callbacks.
 	CreateTimeEvent(0, SECTION_HOOK_EVENT, 0, refresh_section_hook)
@@ -370,7 +378,7 @@ function on_game_start()
 
 	load_settings()
 	install_hooks()
-	RegisterScriptCallback("on_option_change", load_settings)
+	RegisterScriptCallback("on_option_change", on_option_change)
 	RegisterScriptCallback("actor_on_first_update", on_first_update)
 	RegisterScriptCallback("actor_on_item_put_in_box", on_put_in_box)
 	RegisterScriptCallback("actor_on_item_take_from_box", invalidate)
