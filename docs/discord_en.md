@@ -1,34 +1,38 @@
-## Description
-Item tooltips now tell you which of your active tasks wants the item, how many you need, and where the task giver is.
+Item tooltips now answer two questions: **which of your tasks wants this**, and **how many you already have**. Quest Item Tooltip and Stash Item Counter in one mod.
 
 ```
 Needed for tasks:
  * Sidorovich (Cordon): bring 3 - you have 1
- * Barkeep (Rostok): bring 1, condition at least 60% - you have 0
- * Deliver to Wolf (Cordon)
 ```
 
-## Features
-- **Task giver name and map** (map name only, no exact position)
-- **Amount needed vs. amount you carry**, coloured: green = enough, yellow = some, red = none
-- **Minimum condition** when the task asks for one (e.g. warfare weapon tasks)
-- Supports fetch tasks, tasks with several items (plus **optional extra items**), DRX storyline "retrieve item" tasks and **delivery packages** (shows whom to deliver to)
-- Artefacts in containers count for artefact tasks
-- Works in inventory, stashes, trade and loot windows; only accepted tasks are shown
-- Each part (giver, map, task title, carried count, optional items, packages) can be turned off, MCM configurable
-- Fixes **Crafting Info in Tooltips** (Utjan) icon mode: captions no longer slide below their icons or out of tall tooltips. The fix is MCM configurable
-- Nothing runs every frame: tasks are read only when a tooltip is shown
+## Task lines
+- Task giver, their map, and needed vs. carried amount in colour
+- Minimum condition, optional extra items and delivery packages
+- Each part can be turned off, MCM configurable
+
+## Stash counter
+- How many you carry and how many lie in all your stashes, on any map
+- Counts placed backpacks, furniture containers and workshop storage, not loot stashes
+- Ammo in rounds; multi-use items by uses or by number of items, MCM configurable
+- Counting by uses, a far-away item the mod hasn't seen yet counts as 1
+- Task board and task offers show your stash total
+- Stash locations per map and zero counts, MCM configurable
+
+## Also
+- Fixes **Crafting Info in Tooltips** icon captions (MCM configurable)
+- Nothing runs every frame
 
 ## Install / remove
-- Install the zip with MO2 as a new mod. No conflicts known, works next to QoL Bundle's quest icon.
-- **Safe to install or remove mid-playthrough**: the mod saves nothing to your save.
+- Install with MO2. No known conflicts.
+- If you have the separate Stash Item Counter, remove it; its MCM settings carry over.
+- **Safe to install or remove mid-playthrough.**
 
 ## Bug reports
 Post them **here** with:
-- `xray_*.log` from `Anomaly\appdata\logs\` (turn on *Debug log* in the mod's MCM first)
-- mod version, GAMMA version, engine (modded exes or Quark)
+- `xray_*.log` from `Anomaly\appdata\logs\` (turn on *Debug log* in MCM first)
+- mod version, GAMMA version, engine
 - what happened vs. what you expected, steps to reproduce
 - a screenshot of the tooltip
 
 ## Links
-Download and source: <https://github.com/expand0501/quest-item-tooltip/releases>
+https://github.com/expand0501/quest-item-tooltip/releases
