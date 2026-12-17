@@ -1,4 +1,8 @@
-# Quest Item Tooltip by Expand
+# Item Tooltips by Expand (folder and repository: quest-item-tooltip)
+
+## Merged mod
+
+Also holds Stash Item Counter since 1.1.0 (`stash_item_counter*.script`, its own MCM id and log tag `[StashItemCounter]`). Not tested in game as a merged package. Decisions and history of the merged mod: `docs/parts/stash-item-counter/`.
 
 Goal: the item tooltip shows which active task wants the item, how many are needed, and on which map the task giver
 is (map name only, no exact position). Shipped readmes: `src/README_EN.txt`, `src/README_RU.txt` (cp1251).

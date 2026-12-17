@@ -1,0 +1,380 @@
+-- Stash Item Counter, part of Item Tooltips 1.1.0 by Expand
+-- Item tooltip: how many of this item you carry and how many lie in all your stashes (any map).
+-- PDA taskboard / task offers: adds the all-stashes total next to "in nearby stashes".
+--
+-- Your stashes = the two lists the game itself keeps: placed backpacks and furniture containers
+-- (player_created_stashes) and workshop storage (workshop_stashes). Loot stashes of the world are not counted.
+-- Their contents are read from the server objects (alife():get_children), so offline stashes work too.
+--
+-- Remaining uses of a multi-use item exist only while the item is online. They are remembered (in the save)
+-- when the item is put into a stash or seen there online; an item never seen counts as 1.
+--
+-- Performance: nothing runs per frame. The stash index is rebuilt only when a tooltip or task text needs it
+-- and it is out of date, and once when the game is saved.
+
+local pairs, type, tostring, pcall = pairs, type, tostring, pcall
+local tconcat = table.concat
+local time_global = time_global
+
+local TAG = "[StashItemCounter]"
+local INDEX_TTL = 3000 -- ms; fallback for stash changes that send no callback
+local SECTION_HOOK_EVENT = "stash_item_counter_section_hook"
+local SAVE_KEY = "stash_item_counter"
+
+-- The only defaults table: stash_item_counter_mcm.script reads its def values from it.
+local DEFAULTS = {
+	enabled        = true,
+	show_inventory = true,
+	show_stashes   = true,
+	show_zero      = false,
+	show_levels    = false,
+	taskboard      = true,
+	debug          = false,
+}
+
+function get_default(key)
+	return DEFAULTS[key]
+end
+
+local cfg = {}
+local clr = {}
+local index           -- [section] = { amount, units, levels = { [level] = amount } }
+local index_time
+local uses_memory = {} -- [item id] = { sec, uses }
+
+local function dbg(fmt, ...)
+	if cfg.debug then
+		printf(TAG .. " " .. fmt, ...)
+	end
+end
+
+local function load_settings()
+	for key, def in pairs(DEFAULTS) do
+		local v = ui_mcm and ui_mcm.get and ui_mcm.get("stash_item_counter/" .. key)
+		if v == nil then v = def end
+		cfg[key] = v
+	end
+end
+
+local function invalidate()
+	index = nil
+	index_time = nil
+end
+
+------------------------------------------------------------
+-- Counting
+------------------------------------------------------------
+local function is_multiuse(sec)
+	return IsItem and IsItem("multiuse", sec) and true or false
+end
+
+-- Rounds of an ammo box, online or offline.
+local function ammo_rounds(se, obj)
+	if obj then
+		return obj:ammo_get_count() or 1
+	end
+	local ok, data = pcall(utils_stpk.get_ammo_data, se)
+	if ok and data and data.ammo_left then
+		return data.ammo_left
+	end
+	dbg("could not read ammo box %s", tostring(se.id))
+	return 1
+end
+
+-- Returns amount (rounds for ammo, uses for multi-use items, else 1) and units (what the game's task counters
+-- count: uses for multi-use items, else 1 per object).
+local function measure(id, se, sec, seen_memory)
+	local obj = level.object_by_id(id)
+	if IsAmmo(nil, se:clsid()) then
+		return ammo_rounds(se, obj), 1
+	end
+	if not is_multiuse(sec) then
+		return 1, 1
+	end
+	local uses
+	if obj then
+		uses = obj:get_remaining_uses()
+	else
+		local mem = uses_memory[id]
+		if mem and mem.sec == sec then uses = mem.uses end
+	end
+	if uses then
+		seen_memory[id] = { sec = sec, uses = uses }
+	end
+	if not uses or uses < 1 then uses = 1 end
+	return uses, uses
+end
+
+local function stash_ids()
+	local ids = {}
+	local state = alife_storage_manager.get_state()
+	if not state then return ids end
+	for id in pairs(state.player_created_stashes or {}) do
+		ids[id] = true
+	end
+	for _, id in pairs(state.workshop_stashes or {}) do
+		ids[id] = true
+	end
+	return ids
+end
+
+local function level_name(se)
+	local vertex = game_graph():vertex(se.m_game_vertex_id)
+	return vertex and alife():level_name(vertex:level_id())
+end
+
+local function rebuild_index()
+	local sim = alife()
+	if not (sim and db.actor) then return false end
+
+	local new_index = {}
+	local seen_memory = {}
+	local boxes, items = 0, 0
+	for box_id in pairs(stash_ids()) do
+		local box = alife_object(box_id)
+		-- The class check also protects against a stale id that now belongs to something else.
+		if box and box:clsid() == clsid.inventory_box_s then
+			boxes = boxes + 1
+			local lvl = level_name(box) or "?"
+			for id in sim:get_children(box) do
+				local se = alife_object(id)
+				if se then
+					local sec = se:section_name()
+					local amount, units = measure(id, se, sec, seen_memory)
+					local e = new_index[sec]
+					if not e then
+						e = { amount = 0, units = 0, levels = {} }
+						new_index[sec] = e
+					end
+					e.amount = e.amount + amount
+					e.units = e.units + units
+					e.levels[lvl] = (e.levels[lvl] or 0) + amount
+					items = items + 1
+				end
+			end
+		end
+	end
+
+	index = new_index
+	index_time = time_global()
+	-- Only items that are in a stash now stay remembered.
+	uses_memory = seen_memory
+	dbg("index rebuilt: %s stashes, %s items", boxes, items)
+	return true
+end
+
+local function stash_entry(sec)
+	local now = time_global()
+	if not index or now - index_time > INDEX_TTL or now < index_time then
+		if not rebuild_index() then return nil end
+	end
+	return index[sec]
+end
+
+local function inventory_amount(actor, sec)
+	local n = 0
+	local multi = is_multiuse(sec)
+	actor:iterate_inventory(function(_, item)
+		if item and item:section() == sec then
+			if IsAmmo(item) then
+				n = n + (item:ammo_get_count() or 1)
+			elseif multi then
+				local u = item:get_remaining_uses() or 1
+				n = n + (u > 0 and u or 1)
+			else
+				n = n + 1
+			end
+		end
+	end, actor)
+	return n
+end
+
+------------------------------------------------------------
+-- Tooltip
+------------------------------------------------------------
+local gc = game.translate_string
+
+local function count_part(label, n)
+	return clr.text .. gc(label) .. ": " .. (n > 0 and clr.num or clr.none) .. "x" .. n
+end
+
+local function level_line(levels)
+	local names = {}
+	for lvl in pairs(levels) do
+		names[#names + 1] = lvl
+	end
+	table.sort(names)
+	local parts = {}
+	for i = 1, #names do
+		parts[i] = gc(names[i]) .. " x" .. levels[names[i]]
+	end
+	return clr.text .. "  " .. tconcat(parts, ", ")
+end
+
+local function count_block(sec)
+	if not cfg.enabled or type(sec) ~= "string" then return nil end
+	local actor = db.actor
+	if not (actor and actor:alive()) then return nil end
+
+	local parts = {}
+	local levels
+	if cfg.show_inventory then
+		local n = inventory_amount(actor, sec)
+		if n > 0 or cfg.show_zero then
+			parts[#parts + 1] = count_part("st_sic_inventory", n)
+		end
+	end
+	if cfg.show_stashes then
+		local e = stash_entry(sec)
+		local n = e and e.amount or 0
+		if n > 0 or cfg.show_zero then
+			parts[#parts + 1] = count_part("st_sic_all_stashes", n)
+			if cfg.show_levels and n > 0 then
+				levels = level_line(e.levels)
+			end
+		end
+	end
+	if #parts == 0 then return nil end
+	local lines = { tconcat(parts, clr.text .. " / ") }
+	if levels then
+		lines[2] = levels
+	end
+	return tconcat(lines, " \\n") .. " \\n"
+end
+
+------------------------------------------------------------
+-- Hooks
+------------------------------------------------------------
+local base_item_description
+local base_extend_news_text
+local section_hook
+
+local function append_counts(res, sec)
+	if type(res) ~= "string" then return res end
+	local block = count_block(sec)
+	if block then
+		return res .. block
+	end
+	return res
+end
+
+local function install_section_hook()
+	local base_sec_desc = ui_item and ui_item.get_sec_desc
+	if type(base_sec_desc) ~= "function" or base_sec_desc == section_hook then return end
+
+	local function get_sec_desc(sec, ...)
+		local description = base_sec_desc(sec, ...)
+		-- An outer wrapper can still call an older copy of this hook. Append only once.
+		if section_hook ~= get_sec_desc then return description end
+		return append_counts(description, sec)
+	end
+	section_hook = get_sec_desc
+	dbg("section hook (re)installed")
+	ui_item.get_sec_desc = get_sec_desc
+end
+
+local function item_description(obj, ...)
+	-- Cheap self-heal: if another mod replaced ui_item.get_sec_desc after us (craft window tooltips use it), wrap again.
+	install_section_hook()
+	local description = base_item_description(obj, ...)
+	if not (cfg.enabled and obj) then return description end
+	return append_counts(description, obj:section())
+end
+
+-- z_fetch_shows_count (QoL Bundle / Tasks QoL Pack) writes the inventory and nearby-stash lines; the total goes
+-- at the end of its last line. Its counters count objects (uses for multi-use items), so ours does too.
+local function extend_news_text(text, section, amount, ...)
+	local result = base_extend_news_text(text, section, amount, ...)
+	if not (cfg.enabled and cfg.taskboard) or type(result) ~= "string" or type(section) ~= "string" then
+		return result
+	end
+	local e = stash_entry(section)
+	local n = e and e.units or 0
+	local color = utils_xml.get_color("pda_yellow")
+	if n == 0 then
+		color = utils_xml.get_color("d_red")
+	elseif n >= (tonumber(amount) or 1) then
+		color = utils_xml.get_color("pda_green")
+	end
+	return result .. " " .. utils_xml.get_color("pda_white") .. "/ " .. gc("st_sic_all_stashes") .. " " .. color .. "x" .. n
+end
+
+local function install_hooks()
+	if not base_item_description then
+		if ui_item and type(ui_item.item_description) == "function" then
+			base_item_description = ui_item.item_description
+			ui_item.item_description = item_description
+		else
+			printf("%s ui_item.item_description not found", TAG)
+		end
+	end
+	install_section_hook()
+	if not base_extend_news_text then
+		if z_fetch_shows_count and type(z_fetch_shows_count.extend_news_text) == "function" then
+			base_extend_news_text = z_fetch_shows_count.extend_news_text
+			z_fetch_shows_count.extend_news_text = extend_news_text
+		else
+			printf("%s z_fetch_shows_count not found, no total in task texts", TAG)
+		end
+	end
+end
+
+------------------------------------------------------------
+-- Callbacks
+------------------------------------------------------------
+local function refresh_section_hook()
+	install_section_hook()
+	return true
+end
+
+local function on_first_update()
+	-- DOGMA reinstalls its description function during first update; reattach after those callbacks.
+	CreateTimeEvent(0, SECTION_HOOK_EVENT, 0, refresh_section_hook)
+end
+
+local function on_put_in_box(_, item)
+	invalidate()
+	if not item then return end
+	local sec = item:section()
+	if is_multiuse(sec) then
+		uses_memory[item:id()] = { sec = sec, uses = item:get_remaining_uses() }
+	end
+end
+
+local function on_save_state(m_data)
+	-- Records the uses of everything that is online right now.
+	-- A failure here must never break the save itself.
+	local ok, err = pcall(rebuild_index)
+	if not ok then printf("%s index failed on save: %s", TAG, tostring(err)) end
+	m_data[SAVE_KEY] = { version = 1, uses = uses_memory }
+end
+
+local function on_load_state(m_data)
+	local data = m_data[SAVE_KEY]
+	uses_memory = data and data.uses or {}
+	invalidate()
+end
+
+local function on_teardown()
+	RemoveTimeEvent(0, SECTION_HOOK_EVENT)
+	invalidate()
+end
+
+function on_game_start()
+	local color = utils_xml.get_color
+	clr.text = color("ui_gray_2")
+	clr.num = color("pda_white")
+	clr.none = color("d_red")
+
+	load_settings()
+	install_hooks()
+	RegisterScriptCallback("on_option_change", load_settings)
+	RegisterScriptCallback("actor_on_first_update", on_first_update)
+	RegisterScriptCallback("actor_on_item_put_in_box", on_put_in_box)
+	RegisterScriptCallback("actor_on_item_take_from_box", invalidate)
+	RegisterScriptCallback("actor_on_item_take", invalidate)
+	RegisterScriptCallback("actor_on_item_drop", invalidate)
+	RegisterScriptCallback("save_state", on_save_state)
+	RegisterScriptCallback("load_state", on_load_state)
+	RegisterScriptCallback("actor_on_net_destroy", on_teardown)
+end

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Stash Item Counter by Expand -->
+<string_table>
+	<string id="st_sic_inventory">
+		<text>В инвентаре</text>
+	</string>
+	<string id="st_sic_all_stashes">
+		<text>В тайниках</text>
+	</string>
+	<string id="ui_mcm_menu_stash_item_counter">
+		<text>Счётчик предметов в тайниках</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_title">
+		<text>Счётчик предметов в тайниках</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_credits">
+		<text>Автор: Expand</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_enabled">
+		<text>Включить мод</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_enabled_desc">
+		<text>Главный переключатель. Выкл.: никаких новых строк в подсказках и заданиях.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_inventory">
+		<text>Подсказка: сколько в инвентаре</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_inventory_desc">
+		<text>Показывает, сколько таких предметов у вас с собой. Патроны считаются поштучно, многоразовые предметы - в применениях.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_stashes">
+		<text>Подсказка: сколько во всех тайниках</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_stashes_desc">
+		<text>Всего в ваших рюкзаках, мебельных контейнерах и хранилищах верстаков на всех локациях.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_zero">
+		<text>Показывать нулевые значения</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_zero_desc">
+		<text>Вкл.: строки видны и тогда, когда количество равно 0.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_levels">
+		<text>Перечислять локации тайников</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_levels_desc">
+		<text>Добавляет строку с количеством по каждой локации. Нужна строка про все тайники.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_taskboard">
+		<text>Общее число в требованиях заданий</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_taskboard_desc">
+		<text>Добавляет общее число во всех тайниках после счётчика ближайших тайников. Чтобы увидеть изменение, обновите доску заданий.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_debug">
+		<text>Отладочный журнал</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_debug_desc">
+		<text>Пишет строки [StashItemCounter] в журнал игры.</text>
+	</string>
+</string_table>

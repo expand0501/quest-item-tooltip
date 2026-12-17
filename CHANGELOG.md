@@ -1,5 +1,7 @@
 # Changelog - Quest Item Tooltip by Expand
 
+- 1.1.0: Stash Item Counter 0.1.1 merged in; the mod is now "Item Tooltips". No gameplay change, MCM settings carry over. Remove the separate Stash Item Counter.
+
 - 1.0.6: Code cleanup, no gameplay change. The main script holds the mod's only defaults table; the MCM menu and
   the Crafting Info layout fix read their defaults and settings from it. Renamed the layout script's `debug` local.
 

@@ -1,0 +1,18 @@
+-- MCM menu for Stash Item Counter by Expand
+-- Default values come from stash_item_counter.script (DEFAULTS), the mod's only defaults table.
+function on_mcm_load()
+	local def = stash_item_counter.get_default
+	return {
+		id = "stash_item_counter", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_stash_item_counter_title", size = {512, 50}, spacing = 20 },
+			{ id = "credits", type = "desc", text = "ui_mcm_stash_item_counter_credits" },
+			{ id = "enabled", type = "check", val = 1, def = def("enabled") },
+			{ id = "show_inventory", type = "check", val = 1, def = def("show_inventory") },
+			{ id = "show_stashes", type = "check", val = 1, def = def("show_stashes") },
+			{ id = "show_zero", type = "check", val = 1, def = def("show_zero") },
+			{ id = "show_levels", type = "check", val = 1, def = def("show_levels") },
+			{ id = "taskboard", type = "check", val = 1, def = def("taskboard") },
+			{ id = "debug", type = "check", val = 1, def = def("debug") },
+		}
+	}
+end

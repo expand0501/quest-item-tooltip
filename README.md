@@ -1,4 +1,6 @@
-# Quest Item Tooltip
+# Item Tooltips
+
+Includes Stash Item Counter: item tooltips also show how many you carry and how many lie in your stashes. Remove the separate mod if you have it. Details are in the shipped readme.
 
 A mod for **S.T.A.L.K.E.R. Anomaly G.A.M.M.A.** by Expand.
 

@@ -1,4 +1,8 @@
-Quest Item Tooltip 1.0.6 by Expand
+Item Tooltips 1.1.0 by Expand
+Quest Item Tooltip and Stash Item Counter in one mod. If you have the separate mods, remove or disable them.
+MCM settings carry over (two MCM pages, as before).
+
+Quest Item Tooltip 1.1.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A.
 
 WHAT IT DOES
@@ -53,6 +57,7 @@ is older than one second. Inventory counting is limited to wanted items. Craftin
 when their icon blocks change position.
 
 VERSION HISTORY
+1.1.0 - Stash Item Counter is now part of this mod. Remove the separate mod.
 1.0.6 - Code cleanup: all settings defaults now come from one place. No change in game.
 1.0.5 - DOGMA section previews retain quest text. Tall crafting tooltips can use a side column with DOGMA. Captions skip unchanged positions. Nimble and Trapper weapon jobs show a condition hint, and multifetch counts follow the task cutoff.
 1.0.4 - Only the assigned delivery package shows its recipient. Boxed and loose artefacts show the same task count. Weapon and artefact fetch colours follow task readiness, and quest text refreshes when you reopen the tooltip.
@@ -69,3 +74,18 @@ VERSION HISTORY
 CREDITS
 Author: Expand.
 Tooltip hook modelled on "Crafting Info in Tooltips" by Utjan.
+
+
+=== Stash counter ===
+
+Item tooltips show how many of the item you carry and how many lie in all your stashes, on any map.
+Task item requirements (task board, task offers) get an "In stashes" total next to the nearby-stashes counter.
+
+Counted stashes: your placed backpacks, furniture containers and workshop storage. Loot stashes are not counted.
+Ammo is counted in rounds and multi-use items in uses (task texts count ammo boxes, like the game's own counters).
+The remaining uses of a multi-use item far away are known only after the mod has seen it: when you put it into a
+stash, or when you hover an item or save while that stash is near. Until then it counts as 1.
+
+Install: MO2, any priority.
+Settings: MCM > Stash Item Counter (works without MCM on defaults).
+Mid-playthrough: safe to add and remove.

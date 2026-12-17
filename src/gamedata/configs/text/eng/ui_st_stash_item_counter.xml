@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Stash Item Counter by Expand -->
+<string_table>
+	<string id="st_sic_inventory">
+		<text>In inventory</text>
+	</string>
+	<string id="st_sic_all_stashes">
+		<text>In stashes</text>
+	</string>
+	<string id="ui_mcm_menu_stash_item_counter">
+		<text>Stash Item Counter</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_title">
+		<text>Stash Item Counter</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_credits">
+		<text>By Expand</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_enabled">
+		<text>Enable mod</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_enabled_desc">
+		<text>Master switch. Off: no extra lines in tooltips or task texts.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_inventory">
+		<text>Tooltip: count in inventory</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_inventory_desc">
+		<text>Shows how many of this item you carry. Ammo is counted in rounds, multi-use items in uses.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_stashes">
+		<text>Tooltip: count in all stashes</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_stashes_desc">
+		<text>Total in your backpacks, furniture containers and workshop storage on every map.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_zero">
+		<text>Show zero counts</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_zero_desc">
+		<text>On: the lines also appear when the count is 0.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_levels">
+		<text>List stash locations</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_show_levels_desc">
+		<text>Adds a line with the amount on each map. Needs the all-stashes line.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_taskboard">
+		<text>Total in task item requirements</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_taskboard_desc">
+		<text>Adds the all-stashes total after the nearby-stashes counter. Reopen or refresh the task board to see a change.</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_debug">
+		<text>Debug log</text>
+	</string>
+	<string id="ui_mcm_stash_item_counter_debug_desc">
+		<text>Writes [StashItemCounter] lines to the game log.</text>
+	</string>
+</string_table>
